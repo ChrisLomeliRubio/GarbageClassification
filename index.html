@@ -70,6 +70,7 @@
         .uid-anonimo {
             font-family: monospace;
             color: #555;
+            word-break: break-all;
         }
         .puntos-col {
             font-weight: bold;
@@ -125,16 +126,15 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
     import { getFirestore, collection, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-    // REEMPLAZA ESTE BLOQUE CON TU CONFIGURACIÓN WEB DE FIREBASE
-const firebaseConfig = {
-  apiKey: "AIzaSyDB-Z1CJhWBClepeuw67rj5gPIjeMltawE",
-  authDomain: "separadordatabase.firebaseapp.com",
-  projectId: "separadordatabase",
-  storageBucket: "separadordatabase.firebasestorage.app",
-  messagingSenderId: "94194560299",
-  appId: "1:94194560299:web:0ee44e356a059fcb81696e",
-  measurementId: "G-Z4DNTFWTVL"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyDB-Z1CJhWBClepeuw67rj5gPIjeMltawE",
+      authDomain: "separadordatabase.firebaseapp.com",
+      projectId: "separadordatabase",
+      storageBucket: "separadordatabase.firebasestorage.app",
+      messagingSenderId: "94194560299",
+      appId: "1:94194560299:web:0ee44e356a059fcb81696e",
+      measurementId: "G-Z4DNTFWTVL"
+    };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -149,7 +149,6 @@ const firebaseConfig = {
         tbody.innerHTML = "";
 
         try {
-            // Consulta estructurada: Colección 'usuarios', ordenada por 'puntos' de manera descendente, limitada a 10 documentos
             const usuariosRef = collection(db, "usuarios");
             const q = query(usuariosRef, orderBy("puntos", "desc"), limit(10));
             const querySnapshot = await getDocs(q);
@@ -158,15 +157,8 @@ const firebaseConfig = {
             querySnapshot.forEach((doc) => {
                 const datos = doc.data();
                 const uidCompleto = doc.id;
-                
-                // Formatear el UID para que sea legible pero proteja la privacidad (ej: 4839****)
-                const uidOculto = uidCompleto.length > 6 
-                    ? uidCompleto.substring(0, 14)
-                    : uidCompleto;
-
                 const puntos = datos.puntos || 0;
 
-                // Manejo visual de medallas para el Top 3
                 let posDisplay = indice;
                 if (indice === 1) posDisplay = '<span class="top-1">🥇</span>';
                 else if (indice === 2) posDisplay = '<span class="top-2">🥈</span>';
@@ -175,7 +167,7 @@ const firebaseConfig = {
                 const fila = `
                     <tr>
                         <td class="posicion">${posDisplay}</td>
-                        <td class="uid-anonimo">${uidOculto}</td>
+                        <td class="uid-anonimo">${uidCompleto}</td>
                         <td class="puntos-col">${puntos} pts</td>
                     </tr>
                 `;
@@ -191,7 +183,6 @@ const firebaseConfig = {
         }
     }
 
-    // Ejecutar la función automáticamente al cargar la página por primera vez
     document.addEventListener("DOMContentLoaded", () => {
         cargarRanking();
     });
